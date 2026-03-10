@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowVault| Bank Transaction Management</title>
+    <style>
+        :root {
+            --bank-green: #064e3b;   /* Deep Executive Green */
+            --accent-green: #10b981; /* Success Green */
+            --bg-light: #f9fafb;     /* Clean Professional Gray/White */
+            --white: #ffffff;
+            --text-main: #111827;    /* High Contrast Text */
+            --text-muted: #6b7280;   /* Secondary Text */
+            --error: #dc2626;        /* Professional Red */
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            margin: 0;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            background: var(--bank-green);
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo { font-size: 1.7rem; font-weight: 800; color: var(--white); letter-spacing: -1px; }
+
+        .section { display: none; }
+        .active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HOME PAGE THEORY --- */
+        .hero {
+            padding: 80px 10%;
+            text-align: center;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+        }
+        .hero h1 { font-size: 2.8rem; color: var(--bank-green); margin-bottom: 15px; }
+
+        .theory-grid {
+            max-width: 1000px;
+            margin: 50px auto 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .theory-card {
+            background: var(--bg-light);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: left;
+            transition: 0.3s;
+        }
+        .theory-card:hover { border-color: var(--accent-green); transform: translateY(-5px); }
+        .theory-card h3 { margin-top: 0; color: var(--bank-green); font-size: 1.3rem; }
+        .theory-card p { color: var(--text-muted); font-size: 1rem; }
+
+        /* --- MAIN FORM CONTAINER --- */
+        .container {
+            max-width: 950px;
+            margin: 40px auto;
+            background: var(--white);
+            padding: 45px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .full-width { grid-column: span 2; }
+
+        label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--bank-green); text-transform: uppercase; }
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fafafa;
+            color: var(--text-main);
+            box-sizing: border-box;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+        input:focus, select:focus { border: 2px solid var(--accent-green); outline: none; background: white; }
+
+        .error-label { color: var(--error); font-size: 12px; font-weight: 700; margin-top: 6px; display: none; }
+
+        /* --- BUTTONS --- */
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary { background: var(--bank-green); color: white; width: 100%; margin-top: 20px; font-size: 16px; }
+        .btn-primary:hover { background: #042f24; box-shadow: 0 4px 12px rgba(6, 78, 59, 0.2); }
+        .btn-nav { background: transparent; border: 1.5px solid white; color: white; margin-left: 12px; }
+        .btn-nav:hover { background: white; color: var(--bank-green); }
+
+        /* --- DASHBOARD --- */
+        .dash-layout { display: grid; grid-template-columns: 1fr 340px; gap: 30px; }
+        .bal-panel {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+            color: white;
+            padding: 50px 30px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(6, 78, 59, 0.15);
+        }
+        .history-panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            height: 550px;
+            display: flex;
+            flex-direction: column;
+        }
+        .h-title { padding: 20px; border-bottom: 1px solid var(--border); font-weight: 800; text-transform: uppercase; font-size: 12px; color: var(--text-muted); }
+        .h-list { flex: 1; overflow-y: auto; padding: 20px; }
+        .h-item { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #f3f4f6; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">FlowVault</div>
+    <div>
+        <button class="btn-nav" onclick="route('home')">Home</button>
+        <button class="btn-nav" onclick="route('login')">Login</button>
+    </div>
+</nav>
+
+<div id="home" class="section active">
+    <div class="hero">
+        <h1>Welcome to FlowVault</h1>
+        <p>A high-performance digital wallet simulation. Secure, simple, and efficient banking for everyone.</p>
+
+        <div class="theory-grid">
+            <div class="theory-card">
+                <h3>One-Minute Signup</h3>
+                <p>Register using your legal name and Aadhaar details to generate a professional banking ID immediately.</p>
+            </div>
+            <div class="theory-card">
+                <h3>Zero-Fee Transfers</h3>
+                <p>Move virtual funds between any account holder instantly. No hidden charges, just pure speed.</p>
+            </div>
+            <div class="theory-card">
+                <h3>Transaction Ledger</h3>
+                <p>Access a complete history of your spending and savings. Every Rupee is tracked and recorded for you.</p>
+            </div>
+        </div>
+        <button class="btn-primary" style="width:auto; margin-top:50px; padding: 18px 50px;" onclick="route('create')">Open Account</button>
+    </div>
+</div>
+
+<div class="container" id="appFrame" style="display:none;">
+
+    <div id="login" class="section">
+        <h2 style="text-align:center; margin-bottom:30px;">Member Login</h2>
+        <div style="max-width:360px; margin: 0 auto;">
+            <label>Client ID</label>
+            <input type="text" id="lAcc" placeholder="e.g. SWIFT1234">
+            <label style="margin-top:20px;">Password</label>
+            <input type="password" id="lPass" placeholder="••••••••">
+            <button class="btn-primary" onclick="handleLogin()">Sign In to Dashboard</button>
+            <p style="text-align:center; font-size:14px; margin-top:25px; color:var(--text-muted)">
+                Forgot access? <span onclick="route('forgot')" style="cursor:pointer; color:var(--bank-green); font-weight:700;">Reset Password</span>
+            </p>
+        </div>
+    </div>
+
+    <div id="create" class="section">
+        <h2 style="margin-top:0;">Account Application</h2>
+        <div class="form-grid">
+            <div class="full-width">
+                <label>Select Your Bank</label>
+                <select id="rBank">
+                    <option value="">-- Choose from Available Institutions --</option>
+                    <option>State Bank of India (SBI)</option>
+                    <option>HDFC Bank</option>
+                    <option>ICICI Bank</option>
+                    <option>Axis Bank</option>
+                    <option>Punjab National Bank</option>
+                    <option>Kotak Mahindra Bank</option>
+                    <option>Bank of Baroda</option>
+                    <option>Canara Bank</option>
+                    <option>IndusInd Bank</option>
+                    <option>Yes Bank</option>
+                    <option>Union Bank of India</option>
+                </select>
+            </div>
+            <div class="full-width">
+                <label>Full Legal Name</label>
+                <input type="text" id="rName" placeholder="As per Identity Card">
+            </div>
+            <div class="full-width">
+                <label>Aadhaar Number (12 Digits)</label>
+                <input type="number" id="rAadhar" oninput="validate(this, 12, 'errA')">
+                <div id="errA" class="error-label">Must be exactly 12 digits.</div>
+            </div>
+            <div>
+                <label>Category</label>
+                <select id="rType">
+                    <option>Student Account</option>
+                    <option>Adult Account</option>
+                    <option>Senior Citizen</option>
+                </select>
+            </div>
+            <div>
+                <label>Gender</label>
+                <select id="rGen">
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Others</option>
+                </select>
+            </div>
+            <div>
+                <label>Date of Birth</label>
+                <input type="date" id="rDob">
+            </div>
+            <div>
+                <label>Email Address</label>
+                <input type="email" id="rEmail" placeholder="name@example.com">
+            </div>
+            <div class="full-width">
+                <label>Mobile Number (10 Digits)</label>
+                <input type="number" id="rPhone" oninput="validate(this, 10, 'errP')">
+                <div id="errP" class="error-label">Must be exactly 10 digits.</div>
+            </div>
+            <textarea id="rAddr" class="full-width" placeholder="Permanent Residential Address" rows="2"></textarea>
+        </div>
+        <button class="btn-primary" onclick="handleReg()">Confirm Registration</button>
+        <div id="regSummary"></div>
+    </div>
+
+    <div id="forgot" class="section">
+        <h2>Security Reset</h2>
+        <label>Account ID</label>
+        <input type="text" id="fAcc" style="margin-bottom:20px;">
+        <label>Email</label>
+        <input type="email" id="fEmail" style="margin-bottom:20px;">
+        <label>New Password</label>
+        <input type="password" id="fPass">
+        <button class="btn-primary" onclick="handleReset()">Update Password</button>
+    </div>
+
+    <div id="dash" class="section">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px">
+            <h3 id="dHello" style="margin:0;">Dashboard</h3>
+            <button onclick="logout()" style="background:var(--error); color:white; padding:8px 20px">Logout</button>
+        </div>
+
+        <div class="dash-layout">
+            <div>
+                <div class="bal-panel">
+                    <small id="dCat" style="letter-spacing:2px; font-weight:800; opacity:0.7;"></small>
+                    <h1 id="dBalance" style="margin:10px 0; font-size:3.5rem;">₹0.00</h1>
+                    <small id="dBankName" style="font-weight:700"></small>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:25px">
+                    <button class="btn-primary" style="background:var(--accent-green)" onclick="initTx('Deposit')">Deposit</button>
+                    <button class="btn-primary" style="background:var(--text-main)" onclick="initTx('Withdraw')">Withdraw</button>
+                </div>
+                <button class="btn-primary" onclick="initTx('Transfer')">Fund Transfer</button>
+
+                <div id="txForm" style="display:none; margin-top:25px; padding:25px; background:var(--bg-light); border:1.5px solid var(--bank-green); border-radius:12px;">
+                    <h4 id="txTitle" style="margin:0 0 15px 0;">Process</h4>
+                    <input type="text" id="txTo" placeholder="Recipient Account ID" style="display:none; margin-bottom:15px;">
+                    <input type="number" id="txAmt" placeholder="Amount (₹)">
+                    <button class="btn-primary" id="txGo">Confirm Payment</button>
+                </div>
+            </div>
+
+            <div class="history-panel">
+                <div class="h-title">Recent Transactions</div>
+                <div class="h-list" id="hList">
+                    <div style="text-align:center; padding-top:100px; color:var(--text-muted)">No activity yet.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let db = JSON.parse(localStorage.getItem("swift_final_pro")) || [];
+    let current = null;
+
+    function route(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.getElementById('appFrame').style.display = (id === 'home' ? 'none' : 'block');
+    }
+
+    // Digit Limit Logic
+    function validate(el, max, eid) {
+        const e = document.getElementById(eid);
+        if(el.value.length > max) {
+            el.value = el.value.slice(0, max);
+            e.style.display = "block";
+        } else { e.style.display = "none"; }
+    }
+
+    function handleReg() {
+        const name = document.getElementById('rName').value;
+        const aad = document.getElementById('rAadhar').value;
+        const phn = document.getElementById('rPhone').value;
+        const bank = document.getElementById('rBank').value;
+        const type = document.getElementById('rType').value;
+        const email = document.getElementById('rEmail').value;
+
+        if(!name || aad.length < 12 || phn.length < 10 || !bank) return alert("Validation Failed. Check Aadhaar (12), Phone (10), and Bank selection.");
+
+        const accNo = "SWIFT" + Math.floor(1000 + Math.random() * 9000);
+        const pass = Math.random().toString(36).slice(-6);
+
+        db.push({ accNo, name, email, aad, phn, pass, bank, type, balance: 0, history: [] });
+        localStorage.setItem("swift_final_pro", JSON.stringify(db));
+
+        document.getElementById('regSummary').innerHTML = `
+            <div style="background:var(--bg-light); padding:20px; margin-top:20px; border:2px solid var(--accent-green); border-radius:10px">
+                <b style="color:var(--bank-green)">Registration Successful!</b><br>
+                Your Account ID: <b>${accNo}</b><br>
+                Temporary Password: <b>${pass}</b>
+            </div>`;
+    }
+
+    function handleLogin() {
+        const id = document.getElementById('lAcc').value;
+        const p = document.getElementById('lPass').value;
+        const user = db.find(x => x.accNo === id && x.pass === p);
+        if(user) { current = user; refreshDash(); route('dash'); } else alert("Invalid credentials.");
+    }
+
+    function handleReset() {
+        const id = document.getElementById('fAcc').value;
+        const m = document.getElementById('fEmail').value;
+        const p = document.getElementById('fPass').value;
+        const u = db.find(x => x.accNo === id && x.email === m);
+        if(u) { u.pass = p; localStorage.setItem("swift_final_pro", JSON.stringify(db)); alert("Password Updated Successfully!"); route('login'); }
+        else alert("Data Mismatch.");
+    }
+
+    function initTx(type) {
+        document.getElementById('txForm').style.display = 'block';
+        document.getElementById('txTitle').innerText = type;
+        document.getElementById('txTo').style.display = (type === 'Transfer' ? 'block' : 'none');
+        document.getElementById('txGo').onclick = () => {
+            const amt = Number(document.getElementById('txAmt').value);
+            if(amt <= 0) return;
+            if(type === 'Deposit') { current.balance += amt; current.history.push({m: 'Deposit', a: amt, s: 'in'}); }
+            else if(type === 'Withdraw') {
+                if(amt > current.balance) return alert("Insufficient funds.");
+                current.balance -= amt; current.history.push({m: 'Withdrawal', a: amt, s: 'out'});
+            }
+            else if(type === 'Transfer') {
+                const targetID = document.getElementById('txTo').value;
+                const recp = db.find(x => x.accNo === targetID);
+                if(!recp || targetID === current.accNo) return alert("Recipient not found.");
+                if(amt > current.balance) return alert("Insufficient funds.");
+                current.balance -= amt; recp.balance += amt;
+                current.history.push({m: `To ${targetID}`, a: amt, s: 'out'});
+                recp.history.push({m: `From ${current.accNo}`, a: amt, s: 'in'});
+            }
+            localStorage.setItem("swift_final_pro", JSON.stringify(db));
+            refreshDash(); document.getElementById('txForm').style.display = 'none';
+        }
+    }
+
+    function refreshDash() {
+        document.getElementById('dHello').innerText = `Welcome, ${current.name}`;
+        document.getElementById('dCat').innerText = current.type.toUpperCase();
+        document.getElementById('dBankName').innerText = current.bank;
+        document.getElementById('dBalance').innerText = `₹${current.balance.toLocaleString('en-IN')}`;
+        const h = document.getElementById('hList');
+        if(current.history.length === 0) h.innerHTML = `<div style="text-align:center; padding-top:100px; color:var(--text-muted)">No activity yet.</div>`;
+        else h.innerHTML = current.history.slice().reverse().map(i => `
+            <div class="h-item">
+                <span>${i.m}</span>
+                <b style="color:${i.s==='in' ? 'var(--accent-green)' : 'var(--error)'}">
+                    ${i.s==='in'?'+':'-'}₹${i.a}
+                </b>
+            </div>
+        `).join('');
+    }
+
+    function logout() { current = null; route('home'); }
+</script>
+</body>
+</html>
